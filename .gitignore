@@ -11,3 +11,4 @@ __pycache__/
 .venv/
 .deps/
 .pytest_cache/
+.hf_cache/

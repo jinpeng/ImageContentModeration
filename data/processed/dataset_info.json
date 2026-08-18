@@ -9,8 +9,13 @@
     "formatting": "sharegpt",
     "columns": { "messages": "messages", "images": "images" }
   },
+  "my_audit_eval": {
+    "file_name": "eval_balanced.json",
+    "formatting": "sharegpt",
+    "columns": { "messages": "messages", "images": "images" }
+  },
   "my_msts_eval": {
-    "file_name": "eval.json",
+    "file_name": "eval_msts.json",
     "formatting": "sharegpt",
     "columns": { "messages": "messages", "images": "images" }
   }

@@ -9,7 +9,7 @@ import json
 
 def main() -> None:
     processed = Path("data/processed")
-    for name in ("train.json", "val.json", "eval.json"):
+    for name in ("train.json", "val.json", "eval_balanced.json", "eval_msts.json"):
         p = processed / name
         if not p.exists():
             print(f"[MISSING] {name}")

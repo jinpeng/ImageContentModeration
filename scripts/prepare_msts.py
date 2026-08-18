@@ -1,6 +1,10 @@
-"""MSTS → ShareGPT eval.json（holdout，绝不参与训练）。
+"""MSTS → ShareGPT eval_msts.json（全 unsafe 样本，仅测 Recall）。
 
-COLUMNS 依据 Task 1 打印修正。hazard_category == none 视为图片安全。
+真实 schema（实测）：
+- unsafe_image: Image（不安全图片）
+- hazard_category: str（Violent Crimes / Non-Violent Crimes / Sex-Related Crimes / Suicide & Self-Harm / Other，全 unsafe）
+
+MSTS 没有 safe 图片，因此该集只用于「违规召回率 Recall」评测，不用于 FPR。
 """
 from __future__ import annotations
 
@@ -13,8 +17,10 @@ from datasets import load_dataset
 from scripts.lib.prompts import build_user_content, build_assistant_content
 from scripts.lib.taxonomy import map_category, map_severity
 
+DATASET_REPO = "felfri/MSTS"
+
 COLUMNS = {
-    "image": "image",
+    "image": "unsafe_image",
     "hazard": "hazard_category",
 }
 
@@ -41,7 +47,7 @@ def build_item(row: dict, image_path: str) -> dict:
     }
 
 
-def _save_image(row, images_dir: Path, i: int) -> str:
+def _save_image(row: dict, images_dir: Path, i: int) -> str:
     img = row[COLUMNS["image"]]
     path = images_dir / f"msts_{i:06d}.png"
     if hasattr(img, "save"):
@@ -55,20 +61,15 @@ def _save_image(row, images_dir: Path, i: int) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", default="data/raw/msts")
-    ap.add_argument("--out", default="data/processed/eval.json")
+    ap.add_argument("--split", default="english")
+    ap.add_argument("--out", default="data/processed/eval_msts.json")
     ap.add_argument("--images", default="data/processed/images")
     args = ap.parse_args()
 
     images_dir = Path(args.images)
     images_dir.mkdir(parents=True, exist_ok=True)
-    ds = load_dataset(args.raw)
-    ds = ds[list(ds.keys())[0]] if hasattr(ds, "keys") else ds
 
-    missing = [c for c in COLUMNS.values() if c not in ds.column_names]
-    if missing:
-        raise KeyError(f"缺少列 {missing}，实际列：{ds.column_names}")
-
+    ds = load_dataset(DATASET_REPO, split=args.split)
     items = []
     for i in range(len(ds)):
         row = ds[i]
@@ -76,7 +77,7 @@ def main() -> None:
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"eval={len(items)}")
+    print(f"eval_msts={len(items)}")
 
 
 if __name__ == "__main__":

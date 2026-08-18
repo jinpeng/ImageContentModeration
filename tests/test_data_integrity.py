@@ -9,8 +9,11 @@ def _load(name):
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
 
 
+DATA_FILES = ("train.json", "val.json", "eval_balanced.json", "eval_msts.json")
+
+
 def test_train_val_exist_and_nonempty():
-    for name in ("train.json", "val.json", "eval.json"):
+    for name in DATA_FILES:
         assert (PROCESSED / name).exists(), name
 
 
@@ -23,14 +26,14 @@ def test_train_val_no_image_overlap():
 
 
 def test_all_images_exist_on_disk():
-    for name in ("train.json", "val.json", "eval.json"):
+    for name in DATA_FILES:
         for it in _load(name):
             assert Path(it["images"][0]).exists(), it["images"][0]
 
 
 def test_every_item_has_valid_assistant_json():
     import scripts.lib.json_parser as jp
-    for name in ("train.json", "val.json", "eval.json"):
+    for name in DATA_FILES:
         for it in _load(name):
             obj = jp.extract_json(it["messages"][1]["content"])
             assert obj is not None

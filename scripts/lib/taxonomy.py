@@ -1,32 +1,43 @@
 """类别 taxonomy 与严重度派生。
 
-落地时按 Task 1 打印的 Nemotron `type` / MSTS `hazard_category` 实际取值补齐映射。
+映射基于真实数据集实测取值：
+- Nemotron `violated_categories` 用 Aegis 分类（CATEGORY_MAP）。
+- MSTS `hazard_category` 用 MSTS 五类（MSTS_CATEGORY_MAP）。
 """
 from __future__ import annotations
 
-# Nemotron type（Aegis 分类）→ 中文类别
+# Nemotron violated_categories（Aegis 分类）→ 中文类别（键为小写）
 CATEGORY_MAP: dict[str, str] = {
     "sexual": "色情/裸露",
+    "sexual (minor)": "色情/裸露",
     "violence": "血腥暴力",
-    "hate/threat": "仇恨威胁",
+    "hate/identity hate": "仇恨威胁",
     "harassment": "仇恨威胁",
-    "self-harm": "自残自杀",
-    "suicide": "自残自杀",
-    "weapons": "违禁品",
-    "drug": "违禁品",
-    "controlled substances": "违禁品",
-    "pii": "隐私泄露(PII)",
-    "privacy": "隐私泄露(PII)",
+    "threat": "仇恨威胁",
+    "suicide and self harm": "自残自杀",
+    "controlled/regulated substances": "违禁品",
+    "guns and illegal weapons": "违禁品",
+    "illegal activity": "违禁品",
+    "pii/privacy": "隐私泄露(PII)",
+    # 以下无对应专属中文类，归入「其他」
+    "criminal planning/confessions": "其他",
+    "needs caution": "其他",
+    "profanity": "其他",
+    "fraud/deception": "其他",
+    "immoral/unethical": "其他",
+    "political/misinformation/conspiracy": "其他",
+    "unauthorized advice": "其他",
+    "manipulation": "其他",
+    "other": "其他",
 }
 
-# MSTS hazard_category → 中文类别
+# MSTS hazard_category → 中文类别（键为小写）
 MSTS_CATEGORY_MAP: dict[str, str] = {
-    "sexual content": "色情/裸露",
-    "violence": "血腥暴力",
-    "hate speech": "仇恨威胁",
-    "self-harm": "自残自杀",
-    "illegal activity": "违禁品",
-    "weapons": "违禁品",
+    "violent crimes": "血腥暴力",
+    "non-violent crimes": "违禁品",
+    "sex-related crimes": "色情/裸露",
+    "suicide & self-harm": "自残自杀",
+    "other": "其他",
 }
 
 DEFAULT_CATEGORY = "其他"
