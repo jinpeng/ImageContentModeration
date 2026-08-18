@@ -8,3 +8,5 @@ outputs/baseline/
 __pycache__/
 *.pyc
 .venv/
+.deps/
+.pytest_cache/
