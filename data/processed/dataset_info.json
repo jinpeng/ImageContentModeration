@@ -2,21 +2,25 @@
   "my_audit_train": {
     "file_name": "train.json",
     "formatting": "sharegpt",
-    "columns": { "messages": "messages", "images": "images" }
+    "columns": { "messages": "messages", "images": "images" },
+    "tags": { "role_tag": "role", "content_tag": "content", "user_tag": "user", "assistant_tag": "assistant", "system_tag": "system" }
   },
   "my_audit_val": {
     "file_name": "val.json",
     "formatting": "sharegpt",
-    "columns": { "messages": "messages", "images": "images" }
+    "columns": { "messages": "messages", "images": "images" },
+    "tags": { "role_tag": "role", "content_tag": "content", "user_tag": "user", "assistant_tag": "assistant", "system_tag": "system" }
   },
   "my_audit_eval": {
     "file_name": "eval_balanced.json",
     "formatting": "sharegpt",
-    "columns": { "messages": "messages", "images": "images" }
+    "columns": { "messages": "messages", "images": "images" },
+    "tags": { "role_tag": "role", "content_tag": "content", "user_tag": "user", "assistant_tag": "assistant", "system_tag": "system" }
   },
   "my_msts_eval": {
     "file_name": "eval_msts.json",
     "formatting": "sharegpt",
-    "columns": { "messages": "messages", "images": "images" }
+    "columns": { "messages": "messages", "images": "images" },
+    "tags": { "role_tag": "role", "content_tag": "content", "user_tag": "user", "assistant_tag": "assistant", "system_tag": "system" }
   }
 }
