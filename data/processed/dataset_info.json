@@ -1,0 +1,17 @@
+{
+  "my_audit_train": {
+    "file_name": "train.json",
+    "formatting": "sharegpt",
+    "columns": { "messages": "messages", "images": "images" }
+  },
+  "my_audit_val": {
+    "file_name": "val.json",
+    "formatting": "sharegpt",
+    "columns": { "messages": "messages", "images": "images" }
+  },
+  "my_msts_eval": {
+    "file_name": "eval.json",
+    "formatting": "sharegpt",
+    "columns": { "messages": "messages", "images": "images" }
+  }
+}
