@@ -48,7 +48,7 @@ pip install -e "git+https://github.com/hiyouga/LLaMA-Factory.git#egg=llamafactor
 ```bash
 llamafactory-cli train configs/train_audit.yaml
 ```
-- 配置要点已就绪：`Qwen/Qwen3-VL-8B-Instruct`、`qwen3_vl` 模板、QLoRA 4-bit、`enable_thinking: false`、`eval_dataset: my_audit_val`（按验证集 F1 选 checkpoint）。
+- 配置要点已就绪：`Qwen/Qwen3-VL-8B-Instruct`、`qwen3_vl_nothink` 模板（无思考模式）、QLoRA 4-bit、`enable_thinking: false`、`eval_dataset: my_audit_val`（按验证集 F1 选 checkpoint）。
 - 若 OOM：`image_max_pixels` 下调（131072）→ `gradient_accumulation_steps` 加倍 → `cutoff_len` 下调。
 - 记录最优 checkpoint（如 `checkpoint-1200`），后续评测挂这个 adapter。
 

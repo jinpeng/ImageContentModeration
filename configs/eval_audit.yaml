@@ -1,5 +1,5 @@
 model_name_or_path: Qwen/Qwen3-VL-8B-Instruct
-template: qwen3_vl
+template: qwen3_vl_nothink
 dataset_dir: data/processed
 finetuning_type: lora
 dataset: my_audit_eval
@@ -9,7 +9,6 @@ predict_with_generate: true
 max_new_tokens: 256
 temperature: 0.0
 do_sample: false
-chat_template_kwargs:
-  enable_thinking: false
+enable_thinking: false
 
 output_dir: outputs/eval/ft
