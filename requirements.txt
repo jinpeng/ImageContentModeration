@@ -1,0 +1,11 @@
+# 直接依赖；安装后执行 pip freeze > requirements.lock.txt 锁版本
+llamafactory
+transformers
+datasets
+jsonlines
+scikit-learn
+pytest
+pillow
+bitsandbytes
+accelerate
+qwen-vl-utils

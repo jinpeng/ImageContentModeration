@@ -1,0 +1,10 @@
+# 大文件 / 产物不入库
+data/raw/
+data/processed/*.json
+data/processed/images/
+outputs/saves/
+outputs/eval/
+outputs/baseline/
+__pycache__/
+*.pyc
+.venv/
