@@ -4,6 +4,8 @@
 
 ## 快速开始
 
+> 训练机一键跑通（训练 + 评测 + 报告）：`bash scripts/run_all.sh`，详见 [`docs/training-machine-checklist.md`](docs/training-machine-checklist.md)
+
 1. 下载数据并核对 schema：`bash scripts/01_download_data.sh && python scripts/01b_inspect_schema.py`
 2. 加工数据：`python scripts/02_prepare_nemotron.py && python scripts/03_prepare_msts.py`
 3. 数据校验：`pytest tests/ -q`

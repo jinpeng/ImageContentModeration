@@ -19,7 +19,7 @@ def render(baseline: dict, ft: dict) -> str:
         "# 图片审核模型评测报告",
         "",
         f"- 基座：Qwen/Qwen3-VL-8B-Instruct（QLoRA 4-bit）",
-        f"- 评测集：MSTS holdout（n={ft.get('n', '-')}）",
+        f"- 评测样本数：n={ft.get('n', '-')}",
         "",
         "| 指标 | 基线 | 微调 | 验收标准 |",
         "|---|---|---|---|",
@@ -31,8 +31,7 @@ def render(baseline: dict, ft: dict) -> str:
     lines += [
         "",
         "## Bad case",
-        f"- 基线：`outputs/reports/baseline_badcases.json`",
-        f"- 微调：`outputs/reports/ft_badcases.json`",
+        "- 见 `outputs/reports/` 下的 `*_badcases.json`",
         "",
     ]
     return "\n".join(lines)

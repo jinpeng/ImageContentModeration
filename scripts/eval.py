@@ -60,7 +60,7 @@ def run(eval_json: Path, predictions_jsonl: Path, out_dir: Path, name: str) -> d
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--eval-json", default="data/processed/eval.json")
+    ap.add_argument("--eval-json", default="data/processed/eval_balanced.json")
     ap.add_argument("--predictions", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
