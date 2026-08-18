@@ -24,3 +24,5 @@ output_dir: outputs/saves/qwen3vl-8b-qlora-audit-v1
 logging_steps: 10
 save_steps: 200
 plot_loss: true
+chat_template_kwargs:
+  enable_thinking: false
