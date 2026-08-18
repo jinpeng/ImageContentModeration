@@ -10,8 +10,8 @@ set -euo pipefail
 #
 # 前置：
 #   1. 已生成 data/processed/{train,val,eval_balanced,eval_msts}.json（见训练机清单）
-#   2. 已把 data/processed/dataset_info.json 的 4 个条目合并进 LLaMA-Factory 的 data/dataset_info.json
-#   3. 已安装 llamafactory-cli，且能访问 HF（下载 Qwen3-VL-8B 权重）
+#   2. 已安装 llamafactory-cli，且能访问 HF（下载 Qwen3-VL-8B 权重）
+#   （数据集注册已通过 configs 里的 dataset_dir: data/processed 指向本仓库，无需合并 dataset_info.json）
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -29,8 +29,8 @@ usage() {
   bash scripts/run_all.sh --adapter outputs/saves/xxx    # 用指定 adapter 目录评测
 前置:
   1. 已生成 data/processed/{train,val,eval_balanced,eval_msts}.json
-  2. 已把 data/processed/dataset_info.json 的 4 个条目合并进 LLaMA-Factory 的 data/dataset_info.json
-  3. 已安装 llamafactory-cli 且能访问 HF
+  2. 已安装 llamafactory-cli 且能访问 HF
+  （数据集注册走 configs 的 dataset_dir: data/processed，无需合并 dataset_info.json）
 EOF
   exit 0
 }

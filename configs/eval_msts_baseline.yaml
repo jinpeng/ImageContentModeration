@@ -1,5 +1,6 @@
 model_name_or_path: Qwen/Qwen3-VL-8B-Instruct
 template: qwen3_vl
+dataset_dir: data/processed
 finetuning_type: full
 dataset: my_msts_eval
 

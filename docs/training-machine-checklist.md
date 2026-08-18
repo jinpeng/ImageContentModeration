@@ -37,10 +37,11 @@ PYTHONPATH=.deps:. python3 -m pytest tests/ -q    # 应 34 passed
 ```bash
 git clone <repo> && cd ImageContentModeration
 pip install -e "git+https://github.com/hiyouga/LLaMA-Factory.git#egg=llamafactory[torch,metrics,vlm]"
-# 把 data/processed/dataset_info.json 的 4 个条目合并进 LLaMA-Factory 的 data/dataset_info.json
-# （或用 LLaMA-Factory 的 --dataset_dir 指向本仓库 data/processed）
+# 数据集注册已就绪：configs 里 dataset_dir: data/processed 指向本仓库，
+# LLaMA-Factory 会直接读 data/processed/dataset_info.json，无需合并。
 ```
 确保 24GB 显卡（RTX 4090/3090）、CUDA、能访问 HF（Qwen3-VL-8B 权重下载）。
+**注意：从仓库根目录运行**（`scripts/run_all.sh` 已自动 `cd` 到根目录），图片相对路径依赖 CWD。
 
 ## 3. 训练（约 1~3 小时）
 

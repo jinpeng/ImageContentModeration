@@ -9,7 +9,7 @@
 1. 下载数据并核对 schema：`bash scripts/01_download_data.sh && python scripts/01b_inspect_schema.py`
 2. 加工数据：`python scripts/02_prepare_nemotron.py && python scripts/03_prepare_msts.py`
 3. 数据校验：`pytest tests/ -q`
-4. 注册数据集：将 `data/processed/dataset_info.json` 合并进 LLaMA-Factory 的 `data/dataset_info.json`
+4. 注册数据集：configs 已设 `dataset_dir: data/processed`，**无需合并**（LLaMA-Factory 直接读本仓库的 `data/processed/dataset_info.json`）
 5. 基线：`bash scripts/run_smoke.sh`（可选）→ `llamafactory-cli train configs/eval_baseline.yaml`
 6. 训练：`llamafactory-cli train configs/train_audit.yaml`
 7. 评测 + 报告：`llamafactory-cli train configs/eval_audit.yaml && python scripts/06_report.py`
