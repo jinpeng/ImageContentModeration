@@ -16,9 +16,10 @@
 
 | 项 | 选择 |
 |---|---|
-| 基座模型 | `Qwen/Qwen2.5-VL-7B-Instruct` |
-| 训练/评测框架 | LLaMA-Factory（`llamafactory-cli` 训练与评测） |
+| 基座模型 | `Qwen/Qwen3-VL-8B-Instruct`（dense 8B，非 MoE） |
+| 训练/评测框架 | LLaMA-Factory（`llamafactory-cli` 训练与评测，需支持 `qwen3_vl` 模板的较新版本） |
 | 微调方式 | QLoRA 4-bit（bitsandbytes NF4）+ LoRA `lora_target: all` |
+| 思考模式 | **关闭 thinking**（`enable_thinking: false`），保证结构化 JSON 输出稳定 |
 | 显存控制 | gradient checkpointing + 梯度累积 + 限制图像像素 |
 | 数据加工 / 指标 | Python + `datasets` / `jsonlines` + `pytest` |
 | 数据 | Nemotron（训练，内切验证集）+ MSTS（最终 holdout 评测） |
@@ -28,7 +29,7 @@
 ```
 Nemotron 原始数据 ──► 01_download ──► 02_prepare_nemotron ──► train.json / val.json
                                                                     │
-                          Qwen2.5-VL-7B-Instruct（零样本基线）◄─── 04_baseline
+                          Qwen3-VL-8B-Instruct（零样本基线）◄─── 04_baseline
                                                                     │
                            03_prepare_msts ──► eval.json ──► 05_eval（微调模型 + 基线）
                                                                     │
@@ -38,7 +39,7 @@ Nemotron 原始数据 ──► 01_download ──► 02_prepare_nemotron ──
 五个阶段：
 
 1. **数据准备**：下载 Nemotron / MSTS，转换为 ShareGPT 格式，切分 train/val，MSTS 留作 holdout。
-2. **零样本基线**：用未微调的 Qwen2.5-VL-7B-Instruct 在 MSTS 上预测，作为对照。
+2. **零样本基线**：用未微调的 Qwen3-VL-8B-Instruct（同样关闭 thinking）在 MSTS 上预测，作为对照。
 3. **QLoRA 训练**：在 Nemotron train 上微调，val 上选 checkpoint。
 4. **MSTS 评测**：基线模型与微调模型**同口径**跑评测。
 5. **指标汇总**：对比 Recall / FPR / F1，导出 bad case 与报告。
@@ -144,10 +145,10 @@ Nemotron 数据**不含标准 `severity` 字段**（含 `safety` / `type` / `rea
 `configs/train_audit.yaml` 关键项：
 
 ```yaml
-model_name_or_path: Qwen/Qwen2.5-VL-7B-Instruct
+model_name_or_path: Qwen/Qwen3-VL-8B-Instruct
 dataset: my_audit_train            # train.json（注册于 dataset_info.json）
 eval_dataset: my_audit_val         # val.json，训练中按 F1 选 checkpoint
-template: qwen2_5_vl
+template: qwen3_vl
 finetuning_type: lora
 quantization_bit: 4                # bitsandbytes NF4，QLoRA 核心
 lora_target: all
@@ -160,10 +161,11 @@ lr_scheduler_type: cosine
 warmup_ratio: 0.1
 bf16: true                         # 4090 支持 bf16；老卡回退 fp16
 cutoff_len: 2048
-image_max_pixels: 262144           # 512×512，控显存；不够再降
-output_dir: outputs/saves/qwen2.5vl-7b-qlora-audit-v1
+image_max_pixels: 262144           # LLaMA-Factory 分辨率控制键；内部映射到 Qwen3-VL 动态分辨率
+output_dir: outputs/saves/qwen3vl-8b-qlora-audit-v1
 ```
 
+- **关闭 thinking**：在训练/评测配置中通过 `chat_template_kwargs: {enable_thinking: false}`（或等价方式）关闭 Qwen3-VL 思考模式，确保模型直接输出 JSON 而非先吐 `<thinking>`。
 - 用 `val.json` 做训练中验证，**按验证集 F1 选最优 checkpoint**。
 - 显存兜底顺序：`image_max_pixels` 下调 → `gradient_accumulation_steps` 加倍 → `cutoff_len` 下调。
 
@@ -183,13 +185,14 @@ predict_with_generate: true
 max_new_tokens: 256
 temperature: 0.0        # 贪婪解码，保证可复现
 do_sample: false
+chat_template_kwargs: {enable_thinking: false}   # 关闭 thinking，直接输出 JSON
 ```
 
-两者使用**完全相同的 prompt 模板**，保证「微调收益」是干净对比，而非 prompt 差异造成。
+两者使用**完全相同的 prompt 模板且都关闭 thinking**，保证「微调收益」是干净对比，而非 prompt 差异造成。
 
 ## 8. 指标计算（`05_eval.py` + `lib/metrics.py`）
 
-- **JSON 解析**：正则抽取首个 `{...}` → `json.loads`；失败则修复尾逗号/引号重试一次；仍失败计入 `parse_error` 单独统计，**既不默认 PASS 也不默认 REJECT**（避免污染 Recall/FPR）。
+- **JSON 解析**：正则抽取首个 `{...}` → `json.loads`；失败则修复尾逗号/引号重试一次；仍失败计入 `parse_error` 单独统计，**既不默认 PASS 也不默认 REJECT**（避免污染 Recall/FPR）。解析前先剥离可能残留的 `<thinking>…</thinking>` 前缀（已关闭 thinking 后应不出现，但保留防御逻辑）。
 - **二分类对齐**：`decision` ↔ 真值（safe/unsafe），计算 **Recall（违规召回）、FPR（误杀率）**、Precision、Accuracy、F1。
 - **附**：分类别 precision/recall（次要项）+ 混淆矩阵。
 - **bad case 导出**：漏判（unsafe→PASS）与误杀（safe→REJECT）样本清单（图片路径 + 预测 JSON + 真值），供人工抽查。
@@ -214,7 +217,10 @@ do_sample: false
 4. `parse_error` 率 < 2%（结构化输出够稳）。
 5. 一条命令可复现全链路，`reports/report.md` 输出基线 vs 微调对比表。
 
-## 12. 开放问题
+## 12. 开放问题 / 待核对项
 
 - 严重度无真实标注，v1 用映射表派生；待引入带真实严重度数据后替换。
 - Nemotron 13 类与 7 类中文 taxonomy 的精确映射关系，落地时以实际数据字段为准逐条核对。
+- **Qwen3-VL 版本依赖**：需锁定支持 `qwen3_vl` 模板与 Qwen3-VL processor 的 LLaMA-Factory + transformers 版本；`requirements.txt` 固定版本，不随手装 latest。
+- **模板名 / thinking 开关写法**：`qwen3_vl` 模板名、`chat_template_kwargs: {enable_thinking: false}` 的精确写法以所装 LLaMA-Factory 版本的 template 文件为准核对，不硬编码。
+- **分辨率键**：Qwen3-VL 走动态分辨率（min/max_pixels），LLaMA-Factory 侧统一用 `image_max_pixels` 还是暴露 `min_pixels`/`max_pixels`，实现阶段以版本为准核对。
