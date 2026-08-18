@@ -3,6 +3,7 @@ dataset: my_audit_train
 eval_dataset: my_audit_val
 template: qwen3_vl_nothink
 dataset_dir: data/processed
+media_dir: .
 finetuning_type: lora
 quantization_bit: 4
 lora_target: all
