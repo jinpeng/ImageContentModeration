@@ -81,14 +81,14 @@ python3 scripts/05_eval.py --eval-json data/processed/eval_balanced.json --predi
 
 echo ""
 echo "== 4. 微调评测（平衡集，Recall+FPR） =="
-llamafactory-cli train configs/eval_audit.yaml --adapter_name_or_path "$ADAPTER"
+llamafactory-cli train configs/eval_audit.yaml "adapter_name_or_path=$ADAPTER"
 python3 scripts/05_eval.py --eval-json data/processed/eval_balanced.json --predictions outputs/eval/ft/generated_predictions.jsonl --out outputs/reports --name ft
 
 echo ""
 echo "== 5. MSTS 召回率评测（全 unsafe，仅 Recall） =="
 llamafactory-cli train configs/eval_msts_baseline.yaml
 python3 scripts/05_eval.py --eval-json data/processed/eval_msts.json --predictions outputs/eval/baseline_msts/generated_predictions.jsonl --out outputs/reports --name msts_baseline
-llamafactory-cli train configs/eval_msts.yaml --adapter_name_or_path "$ADAPTER"
+llamafactory-cli train configs/eval_msts.yaml "adapter_name_or_path=$ADAPTER"
 python3 scripts/05_eval.py --eval-json data/processed/eval_msts.json --predictions outputs/eval/ft_msts/generated_predictions.jsonl --out outputs/reports --name msts_ft
 
 echo ""
