@@ -3,7 +3,8 @@ template: qwen3_vl_nothink
 dataset_dir: data/processed
 media_dir: .
 finetuning_type: full
-dataset: my_audit_eval
+eval_dataset: my_audit_eval
+do_predict: true
 
 per_device_eval_batch_size: 1
 predict_with_generate: true
